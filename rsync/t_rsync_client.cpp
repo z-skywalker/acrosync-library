@@ -23,7 +23,9 @@
 #include <rsync/rsync_sshio.h>
 
 #include <libssh2.h>
+#ifndef _WIN32
 #include <openssl/md5.h>
+#endif
 
 #include <string>
 #include <vector>
@@ -44,6 +46,8 @@
 int g_cancelFlag = 0;
 
 #if defined(WIN32) || defined(__MINGW32__)
+
+#define strcasecmp _stricmp
 
 #include <Windows.h>
 BOOL CtrlHandler( DWORD fdwCtrlType )

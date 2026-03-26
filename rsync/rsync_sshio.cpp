@@ -31,6 +31,10 @@
 #include <cstdio>
 #include <cstdlib>
 
+#if defined(WIN32)
+#define strdup _strdup
+#endif
+
 bool libssh2_debug_enabled = true;
 
 extern "C"
@@ -145,7 +149,7 @@ void SSHIO::connect(const char *serverList, int port, const char *user, const ch
 
     libssh2_session_set_timeout(d_session, 100000);
 
-    int rc = libssh2_session_startup(d_session, d_socket);
+    int rc = libssh2_session_handshake(d_session, d_socket);
     if (rc != 0) {
         LOG_FATAL(SSH_START) << "Failed to establish an SSH session to '" << servers[i] << ":" << port << "': " << getLastError() << LOG_END
         return;

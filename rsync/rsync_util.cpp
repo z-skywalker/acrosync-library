@@ -30,34 +30,82 @@
 
 namespace rsync
 {
-
 void Util::md_init(int protocol, md_struct *context)
 {
+#if defined(WIN32)
+    NTSTATUS status;
+    DWORD cbData = 0;
+
+    memset(context, 0, sizeof(*context));
+
+    status = BCryptOpenAlgorithmProvider(
+        &context->hAlg,
+        protocol >= 30 ? BCRYPT_MD5_ALGORITHM : BCRYPT_MD4_ALGORITHM,
+        NULL,
+        0);
+    if (!BCRYPT_SUCCESS(status)) return;
+
+    status = BCryptGetProperty(
+        context->hAlg,
+        BCRYPT_OBJECT_LENGTH,
+        (PUCHAR)&context->hashObjectSize,
+        sizeof(DWORD),
+        &cbData,
+        0);
+    if (!BCRYPT_SUCCESS(status)) return;
+
+    context->hashObject = (PUCHAR)HeapAlloc(GetProcessHeap(), 0, context->hashObjectSize);
+    if (!context->hashObject) return;
+
+    status = BCryptCreateHash(
+        context->hAlg,
+        &context->hHash,
+        context->hashObject,
+        context->hashObjectSize,
+        NULL,
+        0,
+        0);
+#else
     if (protocol >= 30) {
         MD5_Init(&context->md5);
     } else {
         MD4_Init(&context->md4);
     }
+#endif
 }
 
 void Util::md_update(int protocol, md_struct *context, const char *data, int size)
 {
+#if defined(WIN32)
+    NTSTATUS status = BCryptHashData(
+        context->hHash,
+        (PUCHAR)data,
+        (ULONG)size,
+        0);
+#else
     if (protocol >= 30) {
         MD5_Update(&context->md5, data, size);
     } else {
         MD4_Update(&context->md4, data, size);
     }
-    
+#endif
 }
 
 void Util::md_final(int protocol, md_struct *context, char digest[16])
 {
+#if defined(WIN32)
+    NTSTATUS status = BCryptFinishHash(
+        context->hHash,
+        (PUCHAR)digest,
+        16,
+        0);
+#else
     if (protocol >= 30) {
         MD5_Final(reinterpret_cast<unsigned char *>(digest), &context->md5);
     } else {
         MD4_Final(reinterpret_cast<unsigned char *>(digest), &context->md4);
     }
-    
+#endif
 }
 
 void Util::startup()

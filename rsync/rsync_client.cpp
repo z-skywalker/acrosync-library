@@ -24,7 +24,9 @@
 #include <rsync/rsync_timeutil.h>
 #include <rsync/rsync_util.h>
 
+#if !defined(WIN32)
 #include <openssl/evp.h>
+#endif
 
 #include <set>
 #include <algorithm>
@@ -1597,7 +1599,7 @@ void Client::start(const char *remotePath, bool isDownloading, bool recursive, b
     //   -u: skip files that are newer on the receiver
     //   -d: transfer directories without recursing
     //   -e.:  server protocol options not used
-    std::string command = d_rsyncCommand + " --server --modify-window=2 ";
+    std::string command = d_rsyncCommand + " --server --modify-window=2 --protocol=30 ";
     if (isDownloading) {
         command += "--sender ";
         if (d_downloadLimit > 0) {

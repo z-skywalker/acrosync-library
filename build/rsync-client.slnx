@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="rsync-client.vcxproj" Id="d60987c9-6f34-48e4-b629-297679575e95" />
+</Solution>

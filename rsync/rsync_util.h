@@ -18,8 +18,12 @@
 
 #include <rsync/rsync_entry.h>
 
+#if defined(WIN32)
+#include <WinSock2.h>
+#else
 #include <openssl/md4.h>
 #include <openssl/md5.h>
+#endif
 
 #include <string>
 #include <vector>
@@ -55,11 +59,21 @@ struct Util
     };
 
     // For calculating MD4 or MD5 checksums based on the rsync protocol version
+#if defined(WIN32)
+    struct md_struct
+    {
+        BCRYPT_ALG_HANDLE  hAlg;
+        BCRYPT_HASH_HANDLE hHash;
+        PUCHAR             hashObject;
+        DWORD              hashObjectSize;
+    };
+#else
     union md_struct
     {
         MD4_CTX md4;
         MD5_CTX md5;
     };
+#endif
     static void md_init(int protocol, md_struct *context);
     static void md_update(int protocol, md_struct *context, const char *data, int size);
     static void md_final(int protocol, md_struct *context, char digest[16]);

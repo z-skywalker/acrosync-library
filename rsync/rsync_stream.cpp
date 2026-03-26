@@ -25,11 +25,12 @@
 #include <cstdio>
 #include <ctime>
 
-
+#if !defined(WIN32)
 #include <openssl/bio.h>
 #include <openssl/evp.h>
 #include <openssl/buffer.h>
 #include <openssl/md4.h>
+#endif
 
 #include <qi/qi_build.h>
 
@@ -83,6 +84,13 @@ void stripNewLine(char *message)
 // Encode a string in base64.
 std::string base64_encode(char *data, int length)
 {
+#if defined(WIN32)
+    DWORD len = 0;
+    CryptBinaryToStringA((const BYTE *)data, length, CRYPT_STRING_BASE64 | CRYPT_STRING_NOCRLF, NULL, &len);
+    std::vector<char> buff(len, 0);
+    CryptBinaryToStringA((const BYTE *)data, length, CRYPT_STRING_BASE64 | CRYPT_STRING_NOCRLF, buff.data(), &len);
+    return std::string(buff.data());
+#else
     BIO *b64 = BIO_new(BIO_f_base64());
     BIO *bmem = BIO_new(BIO_s_mem());
     b64 = BIO_push(b64, bmem);
@@ -99,6 +107,7 @@ std::string base64_encode(char *data, int length)
     BIO_free_all(b64);
 
     return std::string(buff.data());
+#endif
 }
     
 } // unnamed namespace
